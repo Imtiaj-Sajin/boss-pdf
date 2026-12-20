@@ -34,7 +34,16 @@ log = logging.getLogger("boss-pdf")
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 
-app = FastAPI(title="boss-pdf", description="The Boss of all PDFs.")
+# The API manual (/docs, /redoc, /openapi.json) lists every endpoint, so it is off in
+# production. Set ENABLE_API_DOCS=1 in the environment to turn it on while developing.
+_docs = os.getenv("ENABLE_API_DOCS", "").strip().lower() in ("1", "true", "yes")
+app = FastAPI(
+    title="boss-pdf",
+    description="The Boss of all PDFs.",
+    docs_url="/docs" if _docs else None,
+    redoc_url="/redoc" if _docs else None,
+    openapi_url="/openapi.json" if _docs else None,
+)
 
 # CORS — the spec calls for allow_origins=["*"]. Tokens travel in Authorization
 # header (not cookies) so this is safe.
